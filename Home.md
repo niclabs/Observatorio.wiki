@@ -1,3 +1,4 @@
+
 El Observatorio es un software desarrollado con el fin de recolectar y analizar datos DNS de un conjunto de dominios.
 
 Para poder ejecutar el observatorio es necesario seguir los siguientes pasos
@@ -37,7 +38,7 @@ Esta llave debe ser guardada en el archivo de configuración config.yml con el n
 
 #Archivo de configuración
  Independientemente de si usará Docker o no, es necesario llenar el archivo de configuración *config.yml* con los datos correspondientes
-como se muetsra a continuación:
+como se muestra a continuación:
 
         #Reminder: use spaces, yaml doesn't allow tabs
         #Geoip data
@@ -45,24 +46,26 @@ como se muetsra a continuación:
             geoippath: Geolite                              //folder where the geolite dabases are saved
             geoipasnfilename: GeoLite2-ASN.mmdb             //name of the asn geolite database
             geoipcountryfilename: GeoLite2-Country.mmdb     //name of the country geolite database
-            geoipupdatescript: UpdateGeoliteDatabases.sh    //name of the script used to update the geolite databases
+            geoiplicensekey: yourLicenseKey                 //geolite license key
         # Database configurations
         database:
-            dbname: observatorio                            //name of the database you created
-            dbuser: obslac                                  //user you created
+            dbname: dbname                                  //name of the database you created
+            dbuser: dbuser                                  //user you created
             dbpass: password                                //password for the user you created
-            dbhost: 172.21.128.1                            //postgresql host
+            dbhost: localhost                               //postgresql host
             dbport: 5432                                    //postgresql port
         #runing arguments
         runargs:
             inputfilepath: input-example.txt                //file with the list of domains you want to test
             dontprobefilepath: dontprobefile.txt            //file with the list of IPs you dont want to query
+            verbose: true                                   //print domains with collect in progress   
             concurrency: 100                                //desired concurrency
             ccmax: 100                                      //max concurrency
             maxretry: 2                                     //max attemps to retry a dns request
-            debug: false        
+            debug: false                                    //print errors if true
             dnsservers: ["8.8.8.8", "1.1.1.1"]              //here put the dns servers you want to resolve the requests
         #End of config data
+Puede duplicar el archivo config.yml.default y renombrar a config.yml, y modificar este. este archivo no debe ser agregado al repo, y se debe mantener en el archivo .gitignore, ya que contiene datos sensibles y credenciales.
 
 Para poder ejecutar existen 2 opciones, ejecutarlo utilizando un contenedor Docker (lo que crea un ambiente aislado y evita instalar librerías adicionales), o ejecutarlo sin el contenedor, con la necesidad de inestalar todo manualmente.
 
@@ -127,7 +130,11 @@ Esta operación puede tardar de algunos minutos a varias horas dependiendo del t
  Esta operación puede tardar de algunos minutos a varias horas dependiendo del tamaño de la lista de dominios que se quieren analizar y de las capacidades de la máquina que se esté utilizando.
         
 
-Una vez la ejecución haya terminado, se generarán una serie de archivos en formato *csv* y *json*, en la carpeta *csvs*, los cuales puede ver en una página web utilizando el código que se encuentra en https://github.com/niclabs/ObservatorioLAC-Graficos.git, o puede generar su propio set de datos desde la base de datos (un diagrama de la base de datos se puede ver [aquí](database)). 
+Una vez la ejecución haya terminado, se generarán una serie de archivos en formato *csv* y *json*, en la carpeta *csvs*, los cuales puede ver en una página web utilizando el código que se encuentra en https://github.com/niclabs/ObservatorioLAC-Graficos.git, o puede generar su propio set de datos desde la base de datos (un diagrama de la base de datos se puede ver [aquí](https://github.com/niclabs/Observatorio/wiki/database)). 
 
+para obtener los archivos de la carpeta csvs ejecutar el siguiente comando:
 
+        docker cp <containerID>:/Observatorio/csvs/ </local/dest/folder>
+
+reemplazando el id del container y la carpeta de destino que desea utilizar
 
